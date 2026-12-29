@@ -18,7 +18,15 @@ class LLMNotConfigured(RuntimeError):
 
 class DeepSeekClient:
     def __init__(self, settings: Settings, roles: dict[str, Any] | None = None):
-        self.roles = roles or load_yaml("models.yaml", settings.config_dir)["roles"]
+        raw = roles if roles is not None else load_yaml("models.yaml", settings.config_dir)["roles"]
+        self.roles = {}
+        for role, cfg in raw.items():
+            c = dict(cfg)
+            if c.get("tier") == "complex" and settings.deepseek_model_complex:
+                c["model"] = settings.deepseek_model_complex
+            elif c.get("tier") != "complex" and settings.deepseek_model:
+                c["model"] = settings.deepseek_model
+            self.roles[role] = c
         # 没配 Key 也允许服务启动（可以浏览已有档案、RSI 账本和评测结果）；真正调用模型时才报错
         self._client = OpenAI(
             api_key=settings.deepseek_api_key,
@@ -40,13 +48,15 @@ class DeepSeekClient:
             {"role": "system", "content": f"{system}\n\n只输出一个 JSON 对象，符合以下 JSON Schema：\n{schema_hint}"},
             {"role": "user", "content": user},
         ]
+        extra_body = ({"thinking": {"type": "disabled"}} if cfg.get("think") is False
+                      else {"reasoning_effort": cfg.get("effort", "high")})
         tokens = 0
         for attempt in range(2):  # 一次修复重试
             resp = self._client.chat.completions.create(
                 model=cfg["model"],
                 messages=messages,
                 response_format={"type": "json_object"},
-                extra_body={"reasoning_effort": cfg.get("effort", "high")},
+                extra_body=extra_body,
             )
             tokens += resp.usage.total_tokens if resp.usage else 0
             content = resp.choices[0].message.content or ""

@@ -2,10 +2,16 @@
 roles:
   classify:            # System 1：路由、意图、是否升级等离散判断
     model: deepseek-flash
+    tier: fast
+    think: false       # 关闭思考，避免推理 token 吃光预算
     effort: low
   draft:               # 快生成：查询词、摘要、快查草稿
     model: deepseek-flash
+    tier: fast
+    think: false
     effort: low
   reason:              # System 2：标准研究的综合与推理
-    model: deepseek-flash
+    model: deepseek-v4-pro
+    tier: complex
+    think: true
     effort: high

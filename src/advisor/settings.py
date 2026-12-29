@@ -13,6 +13,8 @@ class Settings(BaseSettings):
 
     deepseek_api_key: str = ""
     deepseek_base_url: str = "https://api.deepseek.com"
+    deepseek_model: str = "deepseek-flash"        # 快速通道（classify / draft）
+    deepseek_model_complex: str = "deepseek-v4-pro"  # 推理通道（reason）
     decision_base_url: str = ""   # 本地决策小模型（Kev）地址；为空则不启用，路由走大模型
     decision_model: str = "kev-latest"
     decision_api_key: str = "local"
