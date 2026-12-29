@@ -1,7 +1,10 @@
 import type { Alert, PersonalFit, ProfileState, ProfileVersion, StrategyCard, StrategyEvent, StrategyOverview, StrategySpec, NavPoint, PaperTrade, Subscription, Holding, RiskProfile, AuditRecord, Dossier, DossierDiff, EvalRun, Evidence, Meta, RsiAsset, RsiEvent, RsiIssue, RsiJob, RsiOverview, RsiRun, Task, WatchRow, WorkingItem, ProfileImpact } from "./types";
 
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+const withBase = (path: string) => BASE + path;
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...init });
+  const res = await fetch(withBase(path), { headers: { "Content-Type": "application/json" }, ...init });
   if (res.status === 401 && path !== "/api/login") toLogin();
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -12,8 +15,8 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 
 /** 未登录：跳到登录页，登录后回到当前页面。 */
 export function toLogin() {
-  if (location.pathname === "/" || location.pathname === "/login") return;
-  location.assign(`/login?next=${encodeURIComponent(location.pathname + location.search)}`);
+  if (location.pathname === BASE + "/" || location.pathname === BASE + "/login") return;
+  location.assign(`${withBase("/login")}?next=${encodeURIComponent(location.pathname + location.search)}`);
 }
 
 export const api = {
@@ -91,7 +94,7 @@ export const api = {
     rollback: (id: string, reason: string) => req<StrategyCard>(`/api/strategy/${id}/rollback`, { method: "POST", body: JSON.stringify({ reason }) }),
   },
   snapshot: async (id: string) => {
-    const res = await fetch(`/api/evidence/${id}/snapshot`);
+    const res = await fetch(withBase(`/api/evidence/${id}/snapshot`));
     if (res.status === 401) toLogin();
     return res.ok ? res.text() : "";
   },

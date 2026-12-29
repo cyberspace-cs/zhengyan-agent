@@ -86,8 +86,9 @@ def _require_login(app: FastAPI, user: str, password: str) -> None:
             return await call_next(request)
         if path.startswith("/api/"):
             return JSONResponse({"detail": "请先登录"}, status_code=401)
+        prefix = request.headers.get("x-forwarded-prefix", "").rstrip("/")
         target = path + (f"?{request.url.query}" if request.url.query else "")
-        return RedirectResponse(f"/login?next={quote(target)}", status_code=303)
+        return RedirectResponse(f"{prefix}/login?next={quote(prefix + target)}", status_code=303)
 
     @app.post("/api/login")
     def login(body: LoginBody, request: Request):

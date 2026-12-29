@@ -5,6 +5,8 @@
 # ---------- 1. 构建前端 ----------
 FROM node:22-alpine AS web
 ARG NPM_REGISTRY=https://registry.npmjs.org
+ARG VITE_BASE_PATH=/
+ENV VITE_BASE_PATH=${VITE_BASE_PATH}
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --registry="$NPM_REGISTRY" --no-audit --no-fund

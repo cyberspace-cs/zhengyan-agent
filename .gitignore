@@ -5,5 +5,5 @@ __pycache__/
 .pytest_cache/
 node_modules/
 web/dist/
-data/
+/data/
 .DS_Store

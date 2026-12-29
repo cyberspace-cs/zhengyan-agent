@@ -11,7 +11,7 @@ services:
     image: mongo:7
     container_name: advisor-mongo
     ports:
-      - "127.0.0.1:27017:27017"      # 只给本机开发用（宿主机直接跑 advisor 时连这里）
+      - "${MONGO_BIND:-127.0.0.1:27017:27017}"  # 只给本机开发用（宿主机直接跑 advisor 时连这里）
     volumes:
       - advisor-mongo-data:/data/db
       - ./deploy/mongo-init:/docker-entrypoint-initdb.d:ro
@@ -29,6 +29,7 @@ services:
       args:
         PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
         NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/}
     image: advisor-app:latest
     container_name: advisor-app
     env_file:
@@ -41,7 +42,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"     # Linux 下也能访问宿主机
     ports:
-      - "8000:8000"
+      - "${APP_BIND:-8000:8000}"
     volumes:
       - ./reports:/app/reports                  # 研究底稿落到宿主机
     depends_on:
